@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { computed, inject, onMounted, ref } from 'vue'
-import { MaskInput } from "maska"
+import { computed, inject, ref, type FunctionDirective } from 'vue'
+import { vMaska, type MaskInputOptions } from "maska"
 import { useRuntimeConfig } from '#app'
 import { Form } from '#imports'
 
@@ -32,17 +32,29 @@ const form = inject('form') as Form
 const formInput = ref()
 const type = computed(() => props.type ?? 'text')
 
-onMounted(() => {  
-  if (useRuntimeConfig().public.form.mask) {
-    setTimeout(() => {      
-      new MaskInput('[data-maska]', {
-        tokens: {
-          'A': { pattern: /[A-Z -]/, transform: (str: string) => str.toLocaleUpperCase(), multiple: true },
-        }
-      })
-    }, 1000)
+const maskOptions: MaskInputOptions = {
+  tokens: {
+    'A': { pattern: /[A-Z -]/, transform: (str: string) => str.toLocaleUpperCase(), multiple: true },
   }
-})
+}
+const isMaskEnabled = useRuntimeConfig().public.form.mask
+
+// The mask is bound to this input as soon as it is mounted. It used to be set a
+// second later on every [data-maska] input of the page: an input typed into or
+// autofilled meanwhile kept its unmasked value in the form state, and failed
+// validation while showing a masked value.
+// maska's directive is a function directive (bound on mount, re-masked on update)
+// that reads its options from the directive argument, typed as a string by Vue.
+// Once masked, the input stays handed to maska: when its mask is removed,
+// maska replaces the instance with one that leaves the value as typed.
+const applyMask = vMaska as FunctionDirective<HTMLElement>
+let isMasked = false
+const vMask: FunctionDirective<HTMLInputElement> = (el, binding, vnode, prevVNode) => {
+  if (isMaskEnabled && (el.dataset.maska || isMasked)) {
+    isMasked = true
+    applyMask(el, { ...binding, arg: maskOptions as unknown as string }, vnode, prevVNode)
+  }
+}
 </script>
 
 <template>
@@ -51,6 +63,7 @@ onMounted(() => {
       :id="name"
       ref="formInput"
       v-model="form.data.state[name]"
+      v-mask
       :data-maska="mask"
       :type="type" 
       v-bind:required="required || undefined" 
