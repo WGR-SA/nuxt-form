@@ -45,9 +45,13 @@ const isMaskEnabled = useRuntimeConfig().public.form.mask
 // validation while showing a masked value.
 // maska's directive is a function directive (bound on mount, re-masked on update)
 // that reads its options from the directive argument, typed as a string by Vue.
+// Once masked, the input stays handed to maska: when its mask is removed,
+// maska replaces the instance with one that leaves the value as typed.
 const applyMask = vMaska as FunctionDirective<HTMLElement>
+let isMasked = false
 const vMask: FunctionDirective<HTMLInputElement> = (el, binding, vnode, prevVNode) => {
-  if (isMaskEnabled && el.dataset.maska) {
+  if (isMaskEnabled && (el.dataset.maska || isMasked)) {
+    isMasked = true
     applyMask(el, { ...binding, arg: maskOptions as unknown as string }, vnode, prevVNode)
   }
 }
