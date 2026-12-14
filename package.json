@@ -1,7 +1,7 @@
 {
   "name": "@wgr-sa/nuxt-form",
   "description": "Form builder for Nuxt",
-  "version": "0.9.11",
+  "version": "0.9.12",
   "repository": "https://github.com/WGR-SA/nuxt-form.git",
   "author": "jeanvier",
   "license": "MIT",
@@ -24,7 +24,8 @@
     "dev": "nuxi dev playground",
     "dev:build": "nuxi build playground",
     "dev:prepare": "nuxt-module-build --stub && nuxi prepare playground",
-    "release": "npm run lint && npm run unit && npm run prepack && changelogen --release && npm publish && git push --follow-tags",
+    "prerelease": "test \"$(git branch --show-current)\" = main || { echo 'Run the release from main, once the work is merged and pulled.' >&2; exit 1; }",
+    "release": "npm run lint && npm run prepack && changelogen --release --push --no-github",
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest watch",

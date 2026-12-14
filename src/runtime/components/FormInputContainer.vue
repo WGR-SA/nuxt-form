@@ -25,7 +25,9 @@ try {
   if ($i18n) {
     translateLabel = (label: string) => $i18n.te(label) ? $i18n.t(label) : label
   }
-} catch {}
+} catch {
+  // i18n is optional: without it, labels are shown as written.
+}
 
 const translatedLabel = computed(() => {
   if (!props.label) return props.name
