@@ -24,6 +24,7 @@
     "dev": "nuxi dev playground",
     "dev:build": "nuxi build playground",
     "dev:prepare": "nuxt-module-build --stub && nuxi prepare playground",
+    "prerelease": "test \"$(git branch --show-current)\" = main || { echo 'Run the release from main, once the work is merged and pulled.' >&2; exit 1; }",
     "release": "npm run lint && npm run prepack && changelogen --release --push --no-github",
     "lint": "eslint .",
     "test": "vitest run",
