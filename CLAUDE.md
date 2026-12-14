@@ -26,6 +26,7 @@ This is @wgr-sa/nuxt-form, a comprehensive form building module for Nuxt 3 appli
 ### Release Process
 - `npm run release` - Run locally on `main`: lint, build, then changelogen bumps the version, updates `CHANGELOG.md`, commits, tags (`v<version>`) and pushes. Add `-- --minor` or `-- --major` to force the bump.
 - Pushing the tag triggers `.github/workflows/release.yml`, which publishes to npm (trusted publishing, no token) and creates the GitHub release from the changelog entry. Never run `npm publish` by hand.
+- If the publish fails, fix the cause and try again without touching the tag: `gh workflow run release.yml -f tag=v<version>`. It runs the workflow as it is on `main`, on the code of the tag.
 - `npm run prepack` - Build module distribution files
 
 ## Architecture Overview
